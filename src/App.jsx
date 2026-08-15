@@ -198,7 +198,7 @@ function App() {
       const payload = await createLecture(url)
       let lecture = normalizeLecture(payload, url)
       if (WAITING_STATUSES.has(lecture.status)) {
-        for (let attempt = 0; attempt < 60; attempt += 1) {
+        for (let attempt = 0; attempt < 180; attempt += 1) {
           await new Promise((resolve) => window.setTimeout(resolve, 3000))
           const statusPayload = await getLecture(lecture.lecture_id)
           lecture = normalizeLecture(statusPayload, url)
