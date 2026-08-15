@@ -13,7 +13,7 @@ function App() {
     setError(null)
 
     try {
-      const response = await fetch(`http://localhost:8000/search?q=${encodeURIComponent(query)}`)
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/search?q=${encodeURIComponent(query)}`)
 
       if (!response.ok) {
         throw new Error(`Server responded with ${response.status}`)
