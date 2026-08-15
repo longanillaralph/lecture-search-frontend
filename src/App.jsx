@@ -266,16 +266,18 @@ function App() {
       <div className="ambient-glow ambient-glow-right" />
 
       <div className="app-content">
-        <header className="hero">
-          <div className="brand-mark" aria-hidden="true">⌁</div>
-          <p className="eyebrow">Lecture Search</p>
-          <h1>Ask better questions about any lecture.</h1>
-          <p className="hero-copy">
-            Add a YouTube lecture, let it become searchable, and jump to the moments that matter.
-          </p>
-        </header>
+        {!lectureReady && (
+          <header className="hero">
+            <div className="brand-mark" aria-hidden="true">⌁</div>
+            <p className="eyebrow">Lecture Search</p>
+            <h1>Ask better questions about any lecture.</h1>
+            <p className="hero-copy">
+              Add a YouTube lecture, let it become searchable, and jump to the moments that matter.
+            </p>
+          </header>
+        )}
 
-        <section className="panel process-panel">
+        {!lectureReady && <section className="panel process-panel">
           <div className="panel-heading">
             <div>
               <p className="section-kicker">Start here</p>
@@ -316,7 +318,7 @@ function App() {
             </div>
             <p className="helper-text">You can use a standard video, short link, Shorts, or live lecture URL.</p>
           </form>
-        </section>
+        </section>}
 
         {error && (
           <div className="error-banner" role="alert">
@@ -334,6 +336,19 @@ function App() {
               <p className="muted-copy">The backend is preparing this lecture for semantic search. This can take a little while.</p>
             </div>
           </section>
+        )}
+
+        {lectureReady && !processing && (
+          <header className="workspace-header">
+            <div>
+              <p className="eyebrow">Lecture workspace</p>
+              <h1>Explore your lecture.</h1>
+              <p className="hero-copy">Search the transcript and jump to the moments that matter.</p>
+            </div>
+            <button className="text-button" type="button" onClick={handleNewLecture} disabled={asking}>
+              Process another
+            </button>
+          </header>
         )}
 
         {currentLecture && !processing && (

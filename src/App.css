@@ -473,3 +473,28 @@ textarea:focus {
 .empty-state,
 .app-footer { color: var(--subtle); }
 .footer-dot { color: #b89a72; }
+
+.workspace-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 0 28px;
+  padding: 22px 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.workspace-header h1 {
+  margin: 8px 0 8px;
+  color: var(--text);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.workspace-header .hero-copy { margin: 0; font-size: 0.9rem; }
+
+@media (max-width: 620px) {
+  .workspace-header { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .workspace-header .text-button { padding-left: 0; }
+}
