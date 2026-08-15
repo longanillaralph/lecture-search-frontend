@@ -371,3 +371,105 @@ textarea:disabled { cursor: not-allowed; opacity: 0.62; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Warm, minimal light theme */
+:root {
+  --bg: #f7f4ee;
+  --panel: #fffdf9;
+  --border: #e8e1d6;
+  --border-strong: #b89a72;
+  --text: #29251f;
+  --muted: #71695e;
+  --subtle: #978d7f;
+  --accent-bright: #8b6840;
+  --accent-soft: #f1e8da;
+  --danger: #a34f45;
+  --danger-bg: #fbefec;
+}
+
+.app-shell {
+  background: linear-gradient(180deg, #fbfaf7 0%, var(--bg) 100%);
+}
+
+.ambient-glow { opacity: 0.08; filter: blur(110px); }
+.ambient-glow-left { background: #d8bc92; }
+.ambient-glow-right { background: #cbb79a; }
+
+.brand-mark {
+  border-color: #d8c6ad;
+  color: #8b6840;
+  background: #f1e8da;
+  box-shadow: 0 10px 28px rgba(112, 82, 45, 0.1);
+}
+
+.eyebrow,
+.section-kicker { color: #98734a; }
+.hero h1,
+.panel h2,
+.answers h2 { color: var(--text); }
+.hero-copy { color: var(--muted); }
+
+.panel {
+  border-color: var(--border);
+  background: rgba(255, 253, 249, 0.92);
+  box-shadow: 0 14px 40px rgba(80, 61, 37, 0.07);
+  backdrop-filter: none;
+}
+
+.text-button { color: #8b6840; }
+.text-button:hover:not(:disabled) { color: #624727; }
+
+.lecture-form label,
+.question-form label { color: #5d554a; }
+
+input,
+textarea {
+  border-color: #e3dace;
+  color: var(--text);
+  background: #fffefa;
+}
+
+input::placeholder,
+textarea::placeholder { color: #aaa092; }
+input:hover:not(:disabled),
+textarea:hover:not(:disabled),
+input:focus,
+textarea:focus {
+  border-color: #b89a72;
+  background: #fffefa;
+  box-shadow: 0 0 0 4px rgba(184, 154, 114, 0.12);
+}
+
+.primary-button {
+  color: #fffdf9;
+  background: #8b6840;
+  box-shadow: 0 8px 18px rgba(112, 82, 45, 0.16);
+}
+.primary-button:hover:not(:disabled) { background: #735331; filter: none; }
+
+.helper-text,
+.muted-copy { color: var(--subtle); }
+.error-banner { border-color: #e8c7c1; color: var(--danger); background: var(--danger-bg); }
+.processing-icon { border-color: #d8c6ad; color: #8b6840; background: var(--accent-soft); }
+.status-pill { border-color: #c9dfcf; color: #477052; background: #f0f8f1; }
+.status-waiting { border-color: #ead7b7; color: #946b36; background: #fcf6ea; }
+.lecture-id,
+.question-count { color: var(--subtle); }
+.lecture-link { color: var(--muted); }
+.lecture-link:hover { color: #8b6840; }
+.answer-card { border-color: var(--border); background: #fffdf9; }
+.question-label,
+.answer-label { color: #98734a; }
+.answer-card h3 { color: #4a4339; }
+.answer-divider,
+.empty-line { background: var(--border); }
+.answer-text { color: #5d554a; }
+.sources h4 { color: var(--muted); }
+.source { border-color: #e9e1d5; background: #faf7f1; }
+.timestamp { color: #76532d; background: #efe4d3; }
+.source-title { color: #5d554a; }
+.source a { color: #8b6840; }
+.source p { color: #71695e; }
+.empty-state,
+.app-footer { color: var(--subtle); }
+.footer-dot { color: #b89a72; }
