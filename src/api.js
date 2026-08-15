@@ -96,14 +96,21 @@ export async function requestJson(path, options = {}, timeoutMs = QUESTION_TIMEO
 }
 
 export function createLecture(youtubeUrl) {
-  return requestJson(
-    '/lectures',
-    {
-      method: 'POST',
-      body: JSON.stringify({ url: youtubeUrl }),
-    },
-    LECTURE_TIMEOUT_MS,
-  )
+  const options = {
+    method: 'POST',
+    body: JSON.stringify({ url: youtubeUrl }),
+  }
+
+  return (async () => {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        return await requestJson('/lectures', options, LECTURE_TIMEOUT_MS)
+      } catch (error) {
+        if (error?.status !== 503 || attempt === 2) throw error
+        await new Promise((resolve) => window.setTimeout(resolve, 10000))
+      }
+    }
+  })()
 }
 
 export function getLecture(lectureId) {
