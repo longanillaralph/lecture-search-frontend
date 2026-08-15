@@ -6,9 +6,9 @@ This repository contains the React/Vite frontend for Lecture Search. It is a cli
 
 1. Enter a supported YouTube lecture URL.
 2. Select **Process lecture**.
-3. The frontend sends `POST /lectures` with `{ "youtube_url": "..." }`.
+3. The frontend sends `POST /lectures` with `{ "url": "..." }`.
 4. The returned `lecture_id` is stored as the current lecture.
-5. Ask one or more questions. Each question is sent to `POST /lectures/{lecture_id}/ask` with `{ "question": "..." }`.
+5. Ask one or more questions. Each question is sent to `POST /lectures/{lecture_id}/search` with `{ "q": "...", "generate_answer": true }`.
 6. Process another lecture to clear the previous lecture and its answer history.
 
 The app only enables question submission when it has a valid current `lecture_id`, so questions cannot accidentally be sent to a previous lecture.
@@ -40,7 +40,7 @@ The frontend expects these JSON responses:
 POST /lectures
 Content-Type: application/json
 
-{ "youtube_url": "https://www.youtube.com/watch?v=..." }
+{ "url": "https://www.youtube.com/watch?v=..." }
 ```
 
 ```json
@@ -48,10 +48,10 @@ Content-Type: application/json
 ```
 
 ```http
-POST /lectures/lecture-123/ask
+POST /lectures/lecture-123/search
 Content-Type: application/json
 
-{ "question": "What is TCP?" }
+{ "q": "What is TCP?", "generate_answer": true }
 ```
 
 ```json
@@ -65,4 +65,4 @@ The frontend also handles common error shapes such as `detail`, `error`, and `me
 
 ## Current backend compatibility note
 
-The original backend linked by this project currently exposes a single-lecture `GET /search` endpoint and does not yet expose the lecture-scoped endpoints above. The frontend is intentionally prepared for the requested multi-lecture API contract; the backend must implement those endpoints and allow the deployed frontend origin through CORS before this workflow can run end to end.
+The frontend is configured for the deployed backend-2 contract: `POST /lectures` and `POST /lectures/{lecture_id}/search`. The backend must allow the deployed frontend origin through CORS before this workflow can run end to end.

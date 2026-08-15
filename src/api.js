@@ -24,7 +24,7 @@ function messageFromPayload(payload) {
   }
 
   if (typeof payload === 'object') {
-    const candidates = [payload.message, payload.error, payload.detail, payload.title]
+    const candidates = [payload.message, payload.error, payload.detail, payload.msg, payload.title]
     for (const candidate of candidates) {
       const message = messageFromPayload(candidate)
       if (message) return message
@@ -100,15 +100,15 @@ export function createLecture(youtubeUrl) {
     '/lectures',
     {
       method: 'POST',
-      body: JSON.stringify({ youtube_url: youtubeUrl }),
+      body: JSON.stringify({ url: youtubeUrl }),
     },
     LECTURE_TIMEOUT_MS,
   )
 }
 
 export function askLecture(lectureId, question) {
-  return requestJson(`/lectures/${encodeURIComponent(lectureId)}/ask`, {
+  return requestJson(`/lectures/${encodeURIComponent(lectureId)}/search`, {
     method: 'POST',
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ q: question, generate_answer: true }),
   })
 }
