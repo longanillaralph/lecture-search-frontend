@@ -106,6 +106,10 @@ export function createLecture(youtubeUrl) {
   )
 }
 
+export function getLecture(lectureId) {
+  return requestJson(`/lectures/${encodeURIComponent(lectureId)}`, {}, QUESTION_TIMEOUT_MS)
+}
+
 export function askLecture(lectureId, question) {
   return requestJson(`/lectures/${encodeURIComponent(lectureId)}/search`, {
     method: 'POST',

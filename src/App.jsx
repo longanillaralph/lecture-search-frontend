@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { askLecture, createLecture } from './api.js'
+import { askLecture, createLecture, getLecture } from './api.js'
 import './App.css'
 
 const READY_STATUSES = new Set(['ready', 'already_indexed', 'complete', 'completed', 'success'])
@@ -196,7 +196,19 @@ function App() {
 
     try {
       const payload = await createLecture(url)
-      setCurrentLecture(normalizeLecture(payload, url))
+      let lecture = normalizeLecture(payload, url)
+      if (WAITING_STATUSES.has(lecture.status)) {
+        for (let attempt = 0; attempt < 60; attempt += 1) {
+          await new Promise((resolve) => window.setTimeout(resolve, 3000))
+          const statusPayload = await getLecture(lecture.lecture_id)
+          lecture = normalizeLecture(statusPayload, url)
+          if (!WAITING_STATUSES.has(lecture.status)) break
+        }
+      }
+      if (!isLectureReady(lecture)) {
+        throw new Error('Lecture processing did not finish. Please try again.')
+      }
+      setCurrentLecture(lecture)
     } catch (requestError) {
       setError(requestError.message || 'The lecture could not be processed. Please try again.')
     } finally {
