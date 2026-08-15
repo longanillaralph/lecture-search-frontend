@@ -1,70 +1,97 @@
 # Lecture Search — Frontend
 
-This repository contains the React/Vite frontend for Lecture Search. It is a client only: transcript processing, chunking, embeddings, vector search, and answer generation remain in the separately deployed backend.
+Modern React/Vite interface for processing YouTube lectures, searching their transcripts, and asking grounded questions with timestamped sources.
 
-## User flow
+The frontend is client-only. Captions, embeddings, ChromaDB, semantic search, and LLM calls run in the separately deployed backend.
 
-1. Enter a supported YouTube lecture URL.
+## User experience
+
+1. Enter a YouTube video, Shorts, live, or short URL.
 2. Select **Process lecture**.
-3. The frontend sends `POST /lectures` with `{ "url": "..." }`.
-4. The returned `lecture_id` is stored as the current lecture.
-5. Ask one or more questions. Each question is sent to `POST /lectures/{lecture_id}/search` with `{ "q": "...", "generate_answer": true }`.
-6. Process another lecture to clear the previous lecture and its answer history.
+3. The frontend starts asynchronous processing and polls the backend while the transcript is indexed.
+4. When ready, the app opens a dedicated lecture workspace.
+5. Ask questions and open source links at exact transcript timestamps.
+6. Select **Process another** to return to the landing page.
 
-The app only enables question submission when it has a valid current `lecture_id`, so questions cannot accidentally be sent to a previous lecture.
+The interface uses a warm white-and-beige visual system with responsive desktop and mobile layouts.
 
 ## Configuration
 
-Set the public backend URL in the Vite environment:
+Create a local `.env` file or configure the variable in Vercel:
 
 ```env
 VITE_API_URL=https://your-deployed-backend.example.com
 ```
 
-The value is read at build time. Do not put backend secrets or API keys in this variable. The production frontend must be rebuilt after changing it.
+Use only the backend’s public origin. Do not include `/docs`, `/healthz`, or `/lectures`, and do not add quotes.
 
-## Development
+The value is embedded at build time, so changing it requires a new Vercel deployment.
+
+## Local development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Run `npm run lint` and `npm run build` before deploying.
+The Vite development server normally runs at `http://localhost:5173`.
+
+Before deploying:
+
+```bash
+npm run build
+```
+
+## Deployment on Vercel
+
+1. Import this GitHub repository into Vercel.
+2. Use the Vite framework preset.
+3. Add `VITE_API_URL` with the deployed backend URL.
+4. Deploy or redeploy after changing the variable.
+
+The backend must allow the Vercel origin through its `CORS_ORIGINS` variable.
 
 ## Backend contract
 
-The frontend expects these JSON responses:
+Start processing:
 
 ```http
 POST /lectures
 Content-Type: application/json
-
-{ "url": "https://www.youtube.com/watch?v=..." }
 ```
 
 ```json
-{ "lecture_id": "VIDEO_ID", "video_id": "VIDEO_ID", "title": "Networks", "source_url": "...", "status": "ready", "chunk_count": 42 }
+{ "url": "https://www.youtube.com/watch?v=VIDEO_ID" }
 ```
+
+The response includes `lecture_id`, `status`, and source metadata. While `status` is `processing`, the frontend polls:
 
 ```http
-POST /lectures/lecture-123/search
-Content-Type: application/json
+GET /lectures/VIDEO_ID
+```
 
-{ "q": "What is TCP?", "generate_answer": true }
+Search a ready lecture:
+
+```http
+POST /lectures/VIDEO_ID/search
+Content-Type: application/json
 ```
 
 ```json
-{
-  "query": "What is TCP?",
-  "lecture_id": "VIDEO_ID",
-  "answer": "...",
-  "results": [{ "source_url": "...", "start": 532, "end": 560, "text": "..." }]
-}
+{ "q": "What is this lecture about?", "generate_answer": true }
 ```
 
-The frontend also handles common error shapes such as `detail`, `error`, and `message`, and displays only user-facing messages.
+The response contains an answer and timestamped `results`. The frontend converts source timestamps into links that open YouTube at the relevant moment.
 
-## Current backend compatibility note
+## Project structure
 
-The frontend is configured for the deployed backend-2 contract: `POST /lectures` and `POST /lectures/{lecture_id}/search`. The backend must allow the deployed frontend origin through CORS before this workflow can run end to end.
+```text
+src/
+  api.js       Backend requests, timeouts, retries, and error handling
+  App.jsx      Processing flow, workspace, questions, and answers
+  App.css      Warm light theme and responsive layout
+```
+
+## Security
+
+The frontend must never contain Supadata, NVIDIA, OpenAI, or other provider keys. Those credentials belong only in the backend hosting environment.
