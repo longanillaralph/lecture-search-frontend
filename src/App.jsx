@@ -5,14 +5,28 @@ function App() {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
 
   async function handleSearch(e) {
     e.preventDefault()
     setLoading(true)
-    const response = await fetch(`http://localhost:8000/search?q=${encodeURIComponent(query)}`)
-    const data = await response.json()
-    setResults(data.results)
-    setLoading(false)
+    setError(null)
+
+    try {
+      const response = await fetch(`http://localhost:8000/search?q=${encodeURIComponent(query)}`)
+
+      if (!response.ok) {
+        throw new Error(`Server responded with ${response.status}`)
+      }
+
+      const data = await response.json()
+      setResults(data.results)
+    } catch (err) {
+      setError('Could not reach the search server. Make sure the backend is running.')
+      setResults([])
+    } finally {
+      setLoading(false)
+    }
   }
 
   function formatTime(seconds) {
@@ -36,11 +50,13 @@ function App() {
         <button type="submit">Search</button>
       </form>
 
-      {loading && <p>Searching...</p>}
+      {loading && <p className="loading">Searching...</p>}
+      {error && <p className="error">{error}</p>}
 
       {results.map((r, i) => (
         <div key={i} className="result">
-          <strong>⏱️ {formatTime(r.start)}</strong> ({r.start.toFixed(0)}s → {r.end.toFixed(0)}s)
+          <span className="timestamp">⏱️ {formatTime(r.start)}</span>
+          <span className="range">({r.start.toFixed(0)}s → {r.end.toFixed(0)}s)</span>
           <p>{r.text}</p>
         </div>
       ))}
