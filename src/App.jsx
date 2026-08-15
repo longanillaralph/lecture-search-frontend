@@ -2,21 +2,39 @@ import { useState } from 'react'
 import { askLecture, createLecture } from './api.js'
 import './App.css'
 
-const READY_STATUSES = new Set(['ready', 'complete', 'completed', 'success'])
+const READY_STATUSES = new Set(['ready', 'already_indexed', 'complete', 'completed', 'success'])
 const WAITING_STATUSES = new Set(['processing', 'pending', 'queued', 'in_progress', 'indexing'])
+const YOUTUBE_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'music.youtube.com',
+  'youtube-nocookie.com',
+  'www.youtube-nocookie.com',
+  'youtu.be',
+  'www.youtu.be',
+])
+const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/
 
 function isYouTubeUrl(value) {
   try {
     const url = new URL(value)
-    const hostname = url.hostname.toLowerCase()
-    const isYouTubeHost = hostname === 'youtu.be' || hostname.endsWith('.youtube.com') || hostname === 'youtube.com'
-    const path = url.pathname.toLowerCase()
-    const hasVideoPath = hostname === 'youtu.be'
-      ? path.length > 1
-      : (path === '/watch' && Boolean(url.searchParams.get('v')))
-        || /^\/(shorts|live|embed)\/[^/]+/.test(path)
+    const hostname = url.hostname.toLowerCase().replace(/\.$/, '')
+    if (!YOUTUBE_HOSTS.has(hostname) || !['http:', 'https:'].includes(url.protocol)) return false
 
-    return isYouTubeHost && hasVideoPath && (url.protocol === 'http:' || url.protocol === 'https:')
+    const pathParts = url.pathname.split('/').filter(Boolean)
+    let videoId = null
+    if (hostname === 'youtu.be' || hostname === 'www.youtu.be') {
+      videoId = pathParts[0]
+    } else if (pathParts[0] === 'watch') {
+      videoId = url.searchParams.get('v')
+    } else if (['shorts', 'live', 'embed', 'v'].includes(pathParts[0])) {
+      videoId = pathParts[1]
+    } else {
+      videoId = url.searchParams.get('v')
+    }
+
+    return Boolean(videoId && VIDEO_ID_PATTERN.test(videoId))
   } catch {
     return false
   }
@@ -33,7 +51,7 @@ function normalizeLecture(payload, youtubeUrl) {
   return {
     lecture_id: String(lectureId),
     title: lecture.title || lecture.name || null,
-    youtube_url: lecture.youtube_url || lecture.youtubeUrl || youtubeUrl,
+    youtube_url: lecture.source_url || lecture.youtube_url || lecture.youtubeUrl || youtubeUrl,
     status: lecture.status || 'ready',
   }
 }
@@ -63,7 +81,7 @@ function isLectureReady(lecture) {
   if (!lecture?.lecture_id) return false
   const status = String(lecture.status || '').toLowerCase()
   if (WAITING_STATUSES.has(status)) return false
-  return !status || READY_STATUSES.has(status) || !WAITING_STATUSES.has(status)
+  return !status || READY_STATUSES.has(status)
 }
 
 function formatTime(value) {
@@ -89,12 +107,25 @@ function sourceDetails(source) {
   const start = formatTime(details.start ?? details.start_time ?? details.timestamp)
   const end = formatTime(details.end ?? details.end_time)
   const timestamp = start && end ? `${start}–${end}` : start || details.timestamp || null
+  const sourceUrl = details.url || details.youtube_url || details.source_url || null
+  let url = sourceUrl
+
+  const startSeconds = Number(details.start ?? details.start_time)
+  if (sourceUrl && Number.isFinite(startSeconds) && startSeconds >= 0) {
+    try {
+      const parsedUrl = new URL(sourceUrl)
+      parsedUrl.searchParams.set('t', `${Math.floor(startSeconds)}s`)
+      url = parsedUrl.toString()
+    } catch {
+      url = sourceUrl
+    }
+  }
 
   return {
     timestamp,
     text: details.text || details.content || details.excerpt || details.description || null,
     title: details.title || details.name || null,
-    url: details.url || details.youtube_url || null,
+    url,
   }
 }
 
@@ -324,6 +355,7 @@ function App() {
               <textarea
                 id="lecture-question"
                 value={question}
+                maxLength={2000}
                 onChange={(event) => {
                   setQuestion(event.target.value)
                   if (error) setError(null)

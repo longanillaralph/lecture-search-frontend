@@ -44,7 +44,7 @@ Content-Type: application/json
 ```
 
 ```json
-{ "lecture_id": "lecture-123", "title": "Networks", "youtube_url": "...", "status": "ready" }
+{ "lecture_id": "VIDEO_ID", "video_id": "VIDEO_ID", "title": "Networks", "source_url": "...", "status": "ready", "chunk_count": 42 }
 ```
 
 ```http
@@ -56,8 +56,10 @@ Content-Type: application/json
 
 ```json
 {
+  "query": "What is TCP?",
+  "lecture_id": "VIDEO_ID",
   "answer": "...",
-  "sources": [{ "start": 532, "end": 560, "text": "..." }]
+  "results": [{ "source_url": "...", "start": 532, "end": 560, "text": "..." }]
 }
 ```
 
